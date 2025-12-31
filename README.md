@@ -1,14 +1,16 @@
 # 3D Gaussian Splatter Simulation
 
-A mobile-friendly 3D Gaussian Splatting viewer built with Three.js. Features touch-optimized controls and support for various splat file formats.
+A mobile-friendly 3D Gaussian Splatting viewer built with Three.js. Features touch-optimized controls, dynamic network loading, and support for various splat file formats.
 
 ## Features
 
 - **3D Gaussian Splatting**: Real-time rendering of gaussian splat scenes
+- **Network Loading**: Automatically loads splat files from CDN/URLs
 - **Mobile-Friendly Controls**: Optimized touch controls for mobile devices
 - **Multiple Format Support**: .ply, .splat, and .ksplat files
 - **Progressive Loading**: Smooth loading experience with progress indicators
 - **Responsive Design**: Works on desktop, tablet, and mobile devices
+- **Vercel Ready**: Optimized for easy deployment to Vercel
 
 ## Quick Start
 
@@ -47,12 +49,21 @@ npm run preview
 
 ## Loading Splat Files
 
+### Default Scene
+
+The app automatically loads a default scene (Bonsai) from Hugging Face on startup!
+
 ### Method 1: Via Console
 
 After the app loads, open the browser console and use:
 
 ```javascript
-window.loadSplatFile('path/to/your/file.ply')
+// Load one of the pre-configured scenes
+window.loadSplatFile(splatUrls[0].url)  // Bonsai
+window.loadSplatFile(splatUrls[1].url)  // Truck
+
+// Or load any custom URL
+window.loadSplatFile('https://your-url.com/scene.splat')
 ```
 
 ### Method 2: Modify main.js
@@ -61,11 +72,13 @@ Edit the `splatUrls` array in `main.js` to include your splat file URLs:
 
 ```javascript
 const splatUrls = [
-    '/path/to/your/scene.ply'
+    {
+        name: 'My Scene',
+        url: 'https://example.com/my-scene.splat',
+        options: {}
+    }
 ];
 ```
-
-Then call `loadSplatFile()` with the URL.
 
 ## Where to Get Sample Splat Files
 
@@ -124,6 +137,36 @@ Then call `loadSplatFile()` with the URL.
 ├── package.json        # Project dependencies
 └── README.md          # This file
 ```
+
+## Deployment
+
+### Deploy to Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/3d-simulation-splatter)
+
+#### Using Vercel CLI
+
+1. Install Vercel CLI:
+```bash
+npm install -g vercel
+```
+
+2. Deploy:
+```bash
+vercel
+```
+
+3. Follow the prompts to deploy your project
+
+#### Manual Deployment
+
+1. Push your code to GitHub
+2. Go to [vercel.com](https://vercel.com)
+3. Import your repository
+4. Vercel will auto-detect Vite and configure the build settings
+5. Click "Deploy"
+
+The `vercel.json` configuration includes necessary CORS headers for loading splat files from external sources.
 
 ## Browser Compatibility
 

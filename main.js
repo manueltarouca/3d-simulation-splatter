@@ -60,61 +60,85 @@ const viewer = new GaussianSplats3D.Viewer({
     scene: scene
 });
 
-// Sample splat files to load
-// You can replace these URLs with your own splat files
+// Sample splat files to load from network
 const splatUrls = [
-    // Example: Using a publicly available sample (you'll need to add actual URLs)
-    // For now, we'll create a helper function to load custom files
+    {
+        name: 'Bonsai',
+        url: 'https://huggingface.co/datasets/dylanebert/3dgs/resolve/main/bonsai/bonsai-7k.splat',
+        options: {}
+    },
+    {
+        name: 'Truck',
+        url: 'https://cdn.glitch.me/7eb34fc5-dc2f-4b3b-afc1-8eb4a88210ba/truck.splat',
+        options: {}
+    }
 ];
+
+// Track loaded scenes
+let loadedScenes = [];
 
 // Function to load a splat file
 async function loadSplatFile(url, options = {}) {
     try {
         loadingElement.style.display = 'block';
+        loadingElement.innerHTML = `
+            <div class="spinner"></div>
+            <div>Loading Gaussian Splat Scene...</div>
+            <div style="font-size: 12px; margin-top: 5px;">
+                This may take a moment depending on file size
+            </div>
+        `;
 
-        await viewer.addSplatScene(url, {
+        const sceneOptions = {
             progressiveLoad: true,
             rotation: options.rotation || [0, 0, 0, 1],
             position: options.position || [0, 0, 0],
             scale: options.scale || [1, 1, 1],
             ...options
-        });
+        };
+
+        const loadedScene = await viewer.addSplatScene(url, sceneOptions);
+        loadedScenes.push(loadedScene);
 
         loadingElement.style.display = 'none';
-        console.log('Splat scene loaded successfully');
+        console.log('Splat scene loaded successfully from:', url);
+
+        return loadedScene;
     } catch (error) {
         console.error('Error loading splat file:', error);
         loadingElement.innerHTML = `
-            <div class="spinner"></div>
-            <div>Error loading scene: ${error.message}</div>
+            <div style="color: #ff6b6b;">Error loading scene</div>
             <div style="font-size: 12px; margin-top: 10px;">
-                Please check the console for more details.
+                ${error.message}
+            </div>
+            <div style="font-size: 10px; margin-top: 10px;">
+                Check console for details or try another file
             </div>
         `;
     }
 }
 
-// Add a sample scene (placeholder cube) until real splat is loaded
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshStandardMaterial({
-    color: 0x00ff00,
-    wireframe: true
-});
-const cube = new THREE.Mesh(geometry, material);
-scene.add(cube);
-
-// Hide loading initially for the placeholder scene
-setTimeout(() => {
-    loadingElement.style.display = 'none';
-}, 1000);
+// Load default scene on startup
+async function loadDefaultScene() {
+    try {
+        // Load the first sample splat file (Bonsai)
+        const defaultSplat = splatUrls[0];
+        console.log(`Loading default scene: ${defaultSplat.name}...`);
+        await loadSplatFile(defaultSplat.url, defaultSplat.options);
+    } catch (error) {
+        console.error('Failed to load default scene:', error);
+        loadingElement.innerHTML = `
+            <div style="color: #ffa500;">No default scene loaded</div>
+            <div style="font-size: 12px; margin-top: 10px;">
+                Use window.loadSplatFile(url) to load a scene
+            </div>
+        `;
+    }
+}
 
 // Animation loop
 function animate() {
     requestAnimationFrame(animate);
-
-    // Rotate the placeholder cube
-    cube.rotation.x += 0.01;
-    cube.rotation.y += 0.01;
 
     // Update controls
     controls.update();
@@ -140,20 +164,29 @@ document.body.addEventListener('touchmove', (e) => {
 viewer.start();
 animate();
 
+// Load default scene from network
+loadDefaultScene();
+
 // Export functions for external use
 window.loadSplatFile = loadSplatFile;
+window.splatUrls = splatUrls;
 
 // Log instructions
 console.log(`
 3D Gaussian Splatter Simulation Ready!
 
-To load a splat file, use:
-  window.loadSplatFile('path/to/file.ply')
+Loading default scene from network...
 
-Sample splat files can be downloaded from:
+Available sample scenes:
+${splatUrls.map((s, i) => `  ${i + 1}. ${s.name}: window.loadSplatFile(splatUrls[${i}].url)`).join('\n')}
+
+To load a custom splat file, use:
+  window.loadSplatFile('https://your-url.com/file.splat')
+
+More sample files:
 - Hugging Face: https://huggingface.co/datasets/Voxel51/gaussian_splatting
-- Steam Studio: https://note.com/steam_studio/n/ne9736d94f162
-- Sketchfab: Search for "gaussian splat" models
+- Hugging Face 3DGS: https://huggingface.co/datasets/dylanebert/3dgs
+- Glitch CDN samples: https://cdn.glitch.me/
 
 Supported formats: .ply, .splat, .ksplat
 `);
