@@ -1,0 +1,21 @@
+{
+  "name": "3d-simulation-splatter",
+  "version": "1.0.0",
+  "description": "3D Gaussian Splatting simulation with Three.js and mobile-friendly controls",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["three.js", "gaussian-splatting", "3d", "webgl"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.170.0",
+    "@mkkellogg/gaussian-splats-3d": "^0.4.7"
+  },
+  "devDependencies": {
+    "vite": "^6.0.1"
+  }
+}
